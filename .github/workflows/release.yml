@@ -22,7 +22,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-    uses: matt-riley/matt-riley-ci/.github/workflows/release-please.yml@e8a2503259d33b925cad2bc018e052a2579f441d # v4.2.0
+    uses: matt-riley/matt-riley-ci/.github/workflows/release-please.yml@88ec9ce03e45b3d5c484800681777452a335e113 # v4.2.0
     with:
       config-file: release-please-config.json
       manifest-file: .release-please-manifest.json
