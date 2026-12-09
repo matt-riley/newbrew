@@ -46,6 +46,15 @@ class ReleaseWorkflowTest(unittest.TestCase):
         self.assertLessEqual(set(jobs['release-please']['with'].keys()), allowed_inputs)
         self.assertEqual('${{ secrets.github-token || github.token }}', self.step('Run GoReleaser')['env']['GITHUB_TOKEN'])
 
+    def test_release_please_creates_tag_then_draft_for_goreleaser(self):
+        import json
+        config = json.loads((ROOT / 'release-please-config.json').read_text())['packages']['cli']
+        self.assertTrue(config['draft'])
+        self.assertTrue(config['force-tag-creation'])
+        goreleaser = yaml.safe_load((ROOT / 'cli/.goreleaser.yml').read_text())['release']
+        self.assertTrue(goreleaser['use_existing_draft'])
+        self.assertFalse(goreleaser['draft'])
+
     def test_publish_lock_is_shared_across_tags(self):
         lock = self.job['concurrency']
         self.assertEqual('${{ github.repository }}:goreleaser-publish', lock['group'])
