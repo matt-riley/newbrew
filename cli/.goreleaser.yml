@@ -32,6 +32,13 @@ checksum:
 changelog:
   use: github
 
+# release-please creates the tag first and a draft release (force-tag-creation +
+# draft); GoReleaser attaches the archives to that draft and publishes it.
+release:
+  draft: false
+  use_existing_draft: true
+  replace_existing_draft: false
+
 brews:
   - repository:
       owner: matt-riley
