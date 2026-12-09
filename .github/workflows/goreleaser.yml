@@ -14,6 +14,14 @@ name: GoReleaser
         required: false
       private-key:
         required: false
+      PRIVATE_KEY:
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build and publish (for example v0.4.3). Run from main.
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -30,13 +38,13 @@ jobs:
       - name: Checkout release tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: refs/tags/${{ inputs.tag }}
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
           fetch-depth: 0
           persist-credentials: false
 
       - name: Verify tagged checkout
         env:
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")"
 
@@ -53,7 +61,7 @@ jobs:
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
         with:
           app-id: ${{ vars.APP_ID }}
-          private-key: ${{ secrets.private-key }}
+          private-key: ${{ secrets.private-key || secrets.PRIVATE_KEY }}
           owner: matt-riley
           repositories: homebrew-tools
           permission-contents: write
@@ -80,4 +88,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.github-token || github.token }}
           HOMEBREW_TAP_GITHUB_TOKEN: ${{ steps.app-token.outputs.token || secrets.homebrew-tap-token || '' }}
-          GORELEASER_CURRENT_TAG: ${{ inputs.tag }}
+          GORELEASER_CURRENT_TAG: ${{ inputs.tag || github.ref_name }}

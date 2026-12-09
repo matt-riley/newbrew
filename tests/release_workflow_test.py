@@ -22,13 +22,32 @@ class ReleaseWorkflowTest(unittest.TestCase):
         return next(step for step in self.job['steps'] if step['name'] == name)
 
     def test_publishing_requires_release_please_output(self):
-        self.assertEqual({'workflow_call'}, set(self.publish['on']))
+        self.assertEqual({'workflow_call', 'workflow_dispatch'}, set(self.publish['on']))
         call = self.release['jobs']['goreleaser']
         self.assertEqual('release-please', call['needs'])
         self.assertEqual("${{ needs.release-please.outputs.component_release_created == 'true' }}", call['if'])
         self.assertEqual('./.github/workflows/goreleaser.yml', call['uses'])
         self.assertEqual('${{ needs.release-please.outputs.component_tag_name }}', call['with']['tag'])
         self.assertTrue(self.publish['on']['workflow_call']['inputs']['tag']['required'])
+
+    def test_manual_dispatch_takes_an_existing_tag(self):
+        # The v0.4.3 tag predates this workflow's workflow_dispatch trigger, so a
+        # dispatch must run from main and name the tag through this input.
+        dispatch = self.publish['on']['workflow_dispatch']
+        tag = dispatch['inputs']['tag']
+        self.assertEqual('string', tag['type'])
+        self.assertTrue(tag['required'])
+        self.assertEqual({'contents': 'write'}, self.publish['permissions'])
+
+    def test_dispatch_reads_repository_secrets_directly(self):
+        # workflow_call secrets are only passed by the caller. A dispatched run
+        # sees the repository secret PRIVATE_KEY instead.
+        app = self.step('Create GitHub App token for Homebrew tap')['with']
+        self.assertEqual('${{ vars.APP_ID }}', app['app-id'])
+        declared = self.publish['on']['workflow_call']['secrets']
+        self.assertIn('PRIVATE_KEY', declared)
+        self.assertFalse(declared['PRIVATE_KEY']['required'])
+        self.assertEqual('${{ secrets.private-key || secrets.PRIVATE_KEY }}', app['private-key'])
 
     def test_fallback_token_does_not_need_another_event(self):
         jobs = self.release['jobs']
@@ -53,10 +72,10 @@ class ReleaseWorkflowTest(unittest.TestCase):
 
     def test_exact_tag_and_history_are_used(self):
         checkout = self.step('Checkout release tag')['with']
-        self.assertEqual('refs/tags/${{ inputs.tag }}', checkout['ref'])
+        self.assertEqual('refs/tags/${{ inputs.tag || github.ref_name }}', checkout['ref'])
         self.assertEqual(0, checkout['fetch-depth'])
         self.assertFalse(checkout['persist-credentials'])
-        self.assertEqual('${{ inputs.tag }}', self.step('Run GoReleaser')['env']['GORELEASER_CURRENT_TAG'])
+        self.assertEqual('${{ inputs.tag || github.ref_name }}', self.step('Run GoReleaser')['env']['GORELEASER_CURRENT_TAG'])
 
     def test_homebrew_keeps_scoped_app_and_legacy_token_fallback(self):
         secrets = self.release['jobs']['goreleaser']['secrets']
@@ -101,14 +120,14 @@ class ReleaseWorkflowTest(unittest.TestCase):
             git('checkout', '--detach', triggering)
 
             step = self.step('Verify tagged checkout')
-            self.assertEqual('${{ inputs.tag }}', step['env']['RELEASE_TAG'])
+            self.assertEqual('${{ inputs.tag || github.ref_name }}', step['env']['RELEASE_TAG'])
             env = dict(os.environ, RELEASE_TAG='v0.2.0')
 
             def verify():
                 return subprocess.run(['bash', '-e', '-c', step['run']], cwd=repo, env=env, capture_output=True)
 
             self.assertNotEqual(0, verify().returncode, 'the original triggering checkout must fail')
-            ref = self.step('Checkout release tag')['with']['ref'].replace('${{ inputs.tag }}', 'v0.2.0')
+            ref = self.step('Checkout release tag')['with']['ref'].replace('${{ inputs.tag || github.ref_name }}', 'v0.2.0')
             git('checkout', '--detach', ref)
             self.assertEqual(0, verify().returncode)
             self.assertEqual(released, git('rev-parse', 'HEAD'))
