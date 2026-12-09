@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.4](https://github.com/matt-riley/newbrew/compare/v0.4.3...v0.4.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* **ci:** create release tag first and publish via GoReleaser draft ([#89](https://github.com/matt-riley/newbrew/issues/89)) ([bdd8121](https://github.com/matt-riley/newbrew/commit/bdd812195a36b25f5ada92699f5f97ce1295bac1))
+* **deps:** update weekly minor and pin updates ([#83](https://github.com/matt-riley/newbrew/issues/83)) ([f782d42](https://github.com/matt-riley/newbrew/commit/f782d42404babf743dcbd6a8f6cdd32004d169df))
+* **deps:** update weekly minor and pin updates ([#87](https://github.com/matt-riley/newbrew/issues/87)) ([ad248df](https://github.com/matt-riley/newbrew/commit/ad248df59df2ffae06828152d414773cd6a9115d))
+* **deps:** update weekly patch and digest updates ([f36c7f8](https://github.com/matt-riley/newbrew/commit/f36c7f861435f020facc660f57168a568dfe0386))
+* **deps:** update weekly patch and digest updates ([3e9b60a](https://github.com/matt-riley/newbrew/commit/3e9b60a8a12c8e00fc18d0bd02be04891499e33e))
+* **deps:** update weekly patch and digest updates ([a30531f](https://github.com/matt-riley/newbrew/commit/a30531fe2822738397cbd40aabf49ccaf1f88c78))
+
 ## [0.4.3](https://github.com/matt-riley/newbrew/compare/v0.4.2...v0.4.3) (2026-10-21)
 
 
