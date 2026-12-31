@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.5](https://github.com/matt-riley/newbrew/compare/v0.4.4...v0.4.5) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** update weekly minor and pin updates ([#94](https://github.com/matt-riley/newbrew/issues/94)) ([e232701](https://github.com/matt-riley/newbrew/commit/e232701d06617aa121614eb9d81e85a1db87713b))
+
 ## [0.4.4](https://github.com/matt-riley/newbrew/compare/v0.4.3...v0.4.4) (2026-12-09)
 
 
