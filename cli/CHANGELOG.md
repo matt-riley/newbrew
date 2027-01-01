@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.6](https://github.com/matt-riley/newbrew/compare/v0.4.5...v0.4.6) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** update charm.land/bubbletea/v2 to v2.4.2 ([#97](https://github.com/matt-riley/newbrew/issues/97)) ([d8a8f68](https://github.com/matt-riley/newbrew/commit/d8a8f683bbc1a4e034a239170018d868be7a01a3))
+
 ## [0.4.5](https://github.com/matt-riley/newbrew/compare/v0.4.4...v0.4.5) (2026-12-31)
 
 
